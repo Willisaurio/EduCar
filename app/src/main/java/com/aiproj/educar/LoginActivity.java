@@ -3,7 +3,6 @@ package com.aiproj.educar;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -27,10 +26,9 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin.setOnClickListener(v -> login());
         btnSignUp.setOnClickListener(v -> signUp());
 
-    }
+    } // END onCreate
 
     public void login() {
-        // TODO: Implement login functionality
         EditText etUsername = findViewById(R.id.etUsername), etPassword = findViewById(R.id.etPassword);
         String username = etUsername.getText().toString(), password = etPassword.getText().toString();
         UserDao dao = new UserDao();
@@ -39,13 +37,24 @@ public class LoginActivity extends AppCompatActivity {
             AppPreferences.setUser(this, username);
             finish();
         } else {
-
+            Utils.sayLong(this, getResources().getString(R.string.login_failed));
         }
     }
 
     public void signUp() {
-        // TODO: Implement sign up functionality
-
+        EditText etUsername = findViewById(R.id.etUsername), etPassword = findViewById(R.id.etPassword);
+        String username = etUsername.getText().toString(), password = etPassword.getText().toString();
+        UserDao dao = new UserDao();
+        if (dao.isUserAvailable(username)){
+            Utils.sayShort(this, getResources().getString(R.string.username_taken));
+        }
+        if (dao.register(username, password)) {
+            AppPreferences.setLogged(this, true);
+            AppPreferences.setUser(this, username);
+            finish();
+        } else {
+            Utils.sayLong(this, getResources().getString(R.string.sign_up_failed));
+        }
     }
 
 }

@@ -10,4 +10,14 @@
     <string name="search">Buscar</string>
     <string name="publish">Publicar</string>
     <string name="sign_up">Registrarse</string>
+    <string name="login_failed">Inicio de sesión fallido: Credenciales Inválidas</string>
+    <string name="username_taken">Nombre de usuario ocupado</string>
+    <string name="sign_up_failed">Registro fallido</string>
+    <string name="title_routes">Rutas</string>
+    <string name="hint_origin">Origen</string>
+    <string name="hint_destination">Destino</string>
+    <string name="hint_departure_time">Hora de Salida</string>
+    <string name="hint_arrival_time">Hora de Llegada</string>
+    <string name="hint_capacity">Nº Asientos (sin asiento del conductor)</string>
+    <string name="btn_create_route">Crear ruta</string>
 </resources>

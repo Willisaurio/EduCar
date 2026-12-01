@@ -11,4 +11,14 @@
     <string name="search">Search</string>
     <string name="publish">Publish</string>
     <string name="sign_up">Sign Up</string>
+    <string name="login_failed">Login Failed: Wrong credentials</string>
+    <string name="username_taken">Username Taken</string>
+    <string name="sign_up_failed">Sign Up failed</string>
+    <string name="title_routes">Create a route</string>
+    <string name="hint_origin">Origin</string>
+    <string name="hint_destination">Destination</string>
+    <string name="hint_departure_time">Department time</string>
+    <string name="hint_arrival_time">Arrival time</string>
+    <string name="hint_capacity">Vehicle capacity (without driver\'s seat)</string>
+    <string name="btn_create_route">Create route</string>
 </resources>
