@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <string name="greeting">Hola, %1s</string>
     <string name="login">Iniciar sesión</string>
+    <string name="enter">Entrar</string>
+    <string name="user">Usuario</string>
+    <string name="passwdField">Contraseña</string>
+    <string name="settings">Ajustes</string>
+    <string name="logout">Cerrar sesión</string>
+    <string name="search">Buscar</string>
+    <string name="publish">Publicar</string>
+    <string name="sign_up">Registrarse</string>
 </resources>
