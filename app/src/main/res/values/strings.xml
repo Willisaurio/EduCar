@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">EduCar</string>
+    <string name="title_routes">Rutas</string>
+    <string name="subtitle_driver_route">Registro de Ruta del Conductor</string>
+    <string name="hint_id">ID de la Ruta</string>
+    <string name="hint_origin">Origen</string>
+    <string name="hint_destination">Destino</string>
+    <string name="hint_departure_time">Hora de Salida</string>
+    <string name="hint_arrival_time">Hora de Llegada</string>
+    <string name="hint_property_of">Perteneciente a</string>
+    <string name="hint_capacity">Capacidad</string>
+    <string name="btn_create_route">Crear ruta</string>
 </resources>

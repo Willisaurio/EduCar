@@ -2,4 +2,14 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="brand_background">#EBF8FF</color>
+    <color name="header_blue">#007FFF</color>
+    <color name="dark_blue_title">#0F2537</color>
+    <color name="cyan_accent">#03E8FC</color>
+    <color name="input_background">#F8FAFC</color>
+    <color name="input_stroke">#CBD5E1</color>
+    <color name="text_primary">#1E293B</color>
+    <color name="text_hint">#94A3B8</color>
+    <color name="button_blue">#007FFF</color>
+    <color name="button_blue_pressed">#0059B2</color>
 </resources>
