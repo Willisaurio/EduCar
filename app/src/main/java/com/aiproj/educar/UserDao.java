@@ -2,6 +2,8 @@ package com.aiproj.educar;
 
 import android.util.Log;
 
+import org.json.JSONObject;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,7 +26,6 @@ public class UserDao {
 
     private static final String TAG = "UserDao";
 
-    // Placeholders - replace with your actual Supabase credentials and database table name
     private static final String SUPABASE_URL = "https://bhmwecedimacvsffaxdk.supabase.co";
     private static final String SUPABASE_KEY = "sb_publishable_MbMgiCCG2HytlVoLZbYy6g_nRQyxejl";
     private static final String TABLE_NAME = "users";
@@ -58,7 +59,34 @@ public class UserDao {
     }
 
     /**
+     * Pings the Supabase database to check endpoint connectivity and reachability.
+     *
+     * @return true if database responds with HTTP 200 OK, false otherwise
+     */
+    public boolean pingDatabase() {
+        try {
+            String queryUrl = SUPABASE_URL + "/rest/v1/" + TABLE_NAME + "?select=user&limit=1";
+            HttpURLConnection conn = createConnection(queryUrl, "GET");
+            int responseCode = conn.getResponseCode();
+
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                String response = readStream(conn.getInputStream());
+                conn.disconnect();
+                Log.d(TAG, "Ping database successful (HTTP 200). Response: " + response);
+                return true;
+            } else {
+                logErrorResponse("pingDatabase", conn, responseCode);
+                conn.disconnect();
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Ping failed: unable to reach database endpoint", e);
+        }
+        return false;
+    }
+
+    /**
      * Checks if a username is available (i.e. does not already exist in the database).
+     * The username is treated case-insensitively by converting it to lowercase.
      *
      * @param user Username to check
      * @return true if username is available, false if it already exists or if an error occurs
@@ -67,9 +95,10 @@ public class UserDao {
         if (user == null || user.trim().isEmpty()) {
             return false;
         }
+        String cleanUser = user.toLowerCase().trim();
         try {
             String queryUrl = SUPABASE_URL + "/rest/v1/" + TABLE_NAME
-                    + "?user=eq." + URLEncoder.encode(user, StandardCharsets.UTF_8.name())
+                    + "?user=eq." + URLEncoder.encode(cleanUser, StandardCharsets.UTF_8.name())
                     + "&select=user";
 
             HttpURLConnection conn = createConnection(queryUrl, "GET");
@@ -79,8 +108,10 @@ public class UserDao {
                 String response = readStream(conn.getInputStream());
                 conn.disconnect();
                 return "[]".equals(response.trim());
+            } else {
+                logErrorResponse("isUserAvailable", conn, responseCode);
+                conn.disconnect();
             }
-            conn.disconnect();
         } catch (Exception e) {
             Log.e(TAG, "Error checking user availability", e);
         }
@@ -89,7 +120,7 @@ public class UserDao {
 
     /**
      * Authenticates a user against the Supabase database.
-     * The password is encrypted locally with SHA-256 before accessing the database.
+     * The username is treated case-insensitively (lowercased) and password hashed with SHA-256.
      *
      * @param user   Username
      * @param passwd Plain text password
@@ -99,10 +130,11 @@ public class UserDao {
         if (user == null || passwd == null || user.trim().isEmpty() || passwd.trim().isEmpty()) {
             return false;
         }
+        String cleanUser = user.toLowerCase().trim();
         try {
             String hashedPasswd = hashSHA256(passwd);
             String queryUrl = SUPABASE_URL + "/rest/v1/" + TABLE_NAME
-                    + "?user=eq." + URLEncoder.encode(user, StandardCharsets.UTF_8.name())
+                    + "?user=eq." + URLEncoder.encode(cleanUser, StandardCharsets.UTF_8.name())
                     + "&passwd=eq." + URLEncoder.encode(hashedPasswd, StandardCharsets.UTF_8.name())
                     + "&select=user";
 
@@ -114,8 +146,10 @@ public class UserDao {
                 conn.disconnect();
                 String trimmed = response.trim();
                 return !"[]".equals(trimmed) && trimmed.length() > 2;
+            } else {
+                logErrorResponse("authenticate", conn, responseCode);
+                conn.disconnect();
             }
-            conn.disconnect();
         } catch (Exception e) {
             Log.e(TAG, "Error authenticating user", e);
         }
@@ -124,8 +158,7 @@ public class UserDao {
 
     /**
      * Registers a new user in the Supabase database.
-     * Checks if the username is available first, encrypts the password locally using SHA-256,
-     * and inserts the new user into the database.
+     * The username is stored in lowercase.
      *
      * @param user   Username
      * @param passwd Plain text password
@@ -136,11 +169,7 @@ public class UserDao {
             return false;
         }
 
-        // User available check: verify if the user already exists
-        if (!isUserAvailable(user)) {
-            Log.w(TAG, "User registration failed: username already exists or invalid.");
-            return false;
-        }
+        String cleanUser = user.toLowerCase().trim();
 
         try {
             String hashedPasswd = hashSHA256(passwd);
@@ -151,17 +180,23 @@ public class UserDao {
             conn.setRequestProperty("Prefer", "return=minimal");
             conn.setDoOutput(true);
 
-            String jsonPayload = "{\"user\":\"" + escapeJson(user) + "\",\"passwd\":\"" + escapeJson(hashedPasswd) + "\"}";
+            JSONObject jsonPayload = new JSONObject();
+            jsonPayload.put("user", cleanUser);
+            jsonPayload.put("passwd", hashedPasswd);
 
+            byte[] input = jsonPayload.toString().getBytes(StandardCharsets.UTF_8);
             try (OutputStream os = conn.getOutputStream()) {
-                byte[] input = jsonPayload.getBytes(StandardCharsets.UTF_8);
                 os.write(input, 0, input.length);
             }
 
             int responseCode = conn.getResponseCode();
+            boolean success = (responseCode == HttpURLConnection.HTTP_CREATED || responseCode == HttpURLConnection.HTTP_OK);
+            if (!success) {
+                logErrorResponse("register", conn, responseCode);
+            }
             conn.disconnect();
 
-            return responseCode == HttpURLConnection.HTTP_CREATED || responseCode == HttpURLConnection.HTTP_OK;
+            return success;
         } catch (Exception e) {
             Log.e(TAG, "Error registering user", e);
         }
@@ -181,6 +216,7 @@ public class UserDao {
     }
 
     private String readStream(InputStream is) throws IOException {
+        if (is == null) return "";
         BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
         StringBuilder sb = new StringBuilder();
         String line;
@@ -191,10 +227,13 @@ public class UserDao {
         return sb.toString();
     }
 
-    private String escapeJson(String input) {
-        if (input == null) {
-            return "";
+    private void logErrorResponse(String operation, HttpURLConnection conn, int responseCode) {
+        try {
+            InputStream errorStream = conn.getErrorStream();
+            String errorMsg = readStream(errorStream);
+            Log.e(TAG, operation + " failed with response code " + responseCode + ": " + errorMsg);
+        } catch (Exception e) {
+            Log.e(TAG, operation + " failed with response code " + responseCode, e);
         }
-        return input.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 }

@@ -1,11 +1,12 @@
 package com.aiproj.educar;
 
+import java.io.Serializable;
 import java.util.Objects;
 
 /**
  * Model class representing a Route record in the Supabase 'routes' table.
  */
-public class Route {
+public class Route implements Serializable {
 
     private long id;
     private String origin;
