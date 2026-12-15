@@ -2,8 +2,12 @@ package com.aiproj.educar;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
@@ -26,13 +30,12 @@ public class MainActivity extends AppCompatActivity {
 
         // Check if user is logged in
         if (!AppPreferences.isLogged(this)) {
-            // TODO: Launch login screen when ready
             Intent intent = new Intent(this, LoginActivity.class);
             startActivity(intent);
         }
 
         // Add the toolbar and its menu
-        Toolbar toolbar  = findViewById(R.id.toolbar);
+        Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
         // Add ActionListeners
@@ -41,31 +44,68 @@ public class MainActivity extends AppCompatActivity {
 
 
 
+        // Set custom user text to greeting tv
+        String user = AppPreferences.getUser(this);
+        if (user != null && !user.trim().isEmpty()) {
+            TextView tvGreeting = findViewById(R.id.tvGreeting);
+            tvGreeting.setText(getString(R.string.greeting, user));
+        }
+
+
     } // END onCreate
 
-    private void gotoSearch() {
-        if(!AppPreferences.isLogged(this)){
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.main_menu, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        int id = item.getItemId();
+        if (id == R.id.action_settings) {
+            gotoSettings();
+            return true;
+        } else if (id == R.id.action_logout) {
+            AppPreferences.setLogged(this, false);
+            AppPreferences.setUser(this, null);
             Intent intent = new Intent(this, LoginActivity.class);
             startActivity(intent);
-            // TODO uncomment when search activity is ready
-//        }  else {
-//        Intent intent = new Intent(this, SearchActivity.class);
-//        startActivity(intent);
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void gotoSearch() {
+        if (!AppPreferences.isLogged(this)) {
+            Intent intent = new Intent(this, LoginActivity.class);
+            startActivity(intent);
+        } else {
+            Intent intent = new Intent(this, SearchRouteActivity.class);
+            startActivity(intent);
         }
     }
 
     private void gotoPublish() {
-        if(!AppPreferences.isLogged(this)){
+        if (!AppPreferences.isLogged(this)) {
             Intent intent = new Intent(this, LoginActivity.class);
             startActivity(intent);
-            // TODO uncomment when publish activity is ready
-//        } else {
-//        Intent intent = new Intent(this, PublishActivity.class);
-//        startActivity(intent);
+        } else {
+            Intent intent = new Intent(this, NewRouteActivity.class);
+            startActivity(intent);
         }
     }
 
-
-
-
+    private void gotoSettings(){
+        if (!AppPreferences.isLogged(this)) {
+            Intent intent = new Intent(this, LoginActivity.class);
+            startActivity(intent);
+        } else {
+            //TODO uncomment when settings activity is ready
+//            Intent intent = new Intent(this, SettingsActivity.class);
+//            startActivity(intent);
+            // TODO remove when settings activity is ready
+            Utils.sayShort(this, "SETTINGS NOT IMPLEMENTED");
+        }
+    }
 }

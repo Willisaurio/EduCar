@@ -21,4 +21,8 @@
     <string name="hint_arrival_time">Arrival time</string>
     <string name="hint_capacity">Vehicle capacity (without driver\'s seat)</string>
     <string name="btn_create_route">Create route</string>
+    <string name="error_origin_destination_required">Origin and Destination are mandatory fields</string>
+    <string name="login_required">Login is mandatory</string>
+    <string name="search_routes">Search Routes</string>
+    <string name="arrow_symbol" translatable="false">-\&gt;</string>
 </resources>

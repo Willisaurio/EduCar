@@ -32,7 +32,7 @@ public class NewRouteActivity extends AppCompatActivity {
 
         // Origin and destination are the only non-null mandatory fields
         if (origin.isEmpty() || destination.isEmpty()) {
-            Utils.sayShort(this, "Origin and destination are required");
+            Utils.sayShort(this, getString(R.string.error_origin_destination_required));
             return;
         }
 
