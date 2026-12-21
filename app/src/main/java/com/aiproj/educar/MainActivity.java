@@ -51,7 +51,6 @@ public class MainActivity extends AppCompatActivity {
             tvGreeting.setText(getString(R.string.greeting, user));
         }
 
-
     } // END onCreate
 
     @Override
