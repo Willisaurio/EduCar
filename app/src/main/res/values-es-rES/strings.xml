@@ -23,4 +23,5 @@
     <string name="error_origin_destination_required">Origen y Destino son obligatorios</string>
     <string name="login_required">El inicio de sesión es obligatorio</string>
     <string name="search_routes">Buscar rutas</string>
+    <string name="hint_time_filter">Filtrar por hora</string>
 </resources>

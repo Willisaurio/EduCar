@@ -42,16 +42,26 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btn_search).setOnClickListener(v -> gotoSearch());
         findViewById(R.id.btn_publish).setOnClickListener(v -> gotoPublish());
 
-
-
-        // Set custom user text to greeting tv
-        String user = AppPreferences.getUser(this);
-        if (user != null && !user.trim().isEmpty()) {
-            TextView tvGreeting = findViewById(R.id.tvGreeting);
-            tvGreeting.setText(getString(R.string.greeting, user));
-        }
+        updateGreeting();
 
     } // END onCreate
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateGreeting();
+    }
+
+    private void updateGreeting() {
+        TextView tvGreeting = findViewById(R.id.tvGreeting);
+        if (tvGreeting != null) {
+            String userName = AppPreferences.getUser(this);
+            if (userName == null || userName.trim().isEmpty()) {
+                userName = "user";
+            }
+            tvGreeting.setText(getString(R.string.greeting, userName));
+        }
+    }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {

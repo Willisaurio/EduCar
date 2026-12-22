@@ -24,5 +24,6 @@
     <string name="error_origin_destination_required">Origin and Destination are mandatory fields</string>
     <string name="login_required">Login is mandatory</string>
     <string name="search_routes">Search Routes</string>
+    <string name="hint_time_filter">Filter by time</string>
     <string name="arrow_symbol" translatable="false">-\&gt;</string>
 </resources>

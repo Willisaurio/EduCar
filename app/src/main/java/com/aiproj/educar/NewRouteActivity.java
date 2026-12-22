@@ -1,10 +1,13 @@
 package com.aiproj.educar;
 
+import android.app.TimePickerDialog;
 import android.os.Bundle;
 import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.Calendar;
+import java.util.Locale;
 import java.util.concurrent.Executors;
 
 public class NewRouteActivity extends AppCompatActivity {
@@ -17,7 +20,30 @@ public class NewRouteActivity extends AppCompatActivity {
         // --- --- ACTION LISTENERS --- --- //
         findViewById(R.id.btnCreateRoute).setOnClickListener(v -> publishReview());
 
+        setupTimePicker(findViewById(R.id.etDepartureTime));
+        setupTimePicker(findViewById(R.id.etArrivalTime));
+
         // --- ---     --------     --- --- //
+    }
+
+    private void setupTimePicker(EditText editText) {
+        if (editText != null) {
+            editText.setOnClickListener(v -> {
+                Calendar calendar = Calendar.getInstance();
+                int hour = calendar.get(Calendar.HOUR_OF_DAY);
+                int minute = calendar.get(Calendar.MINUTE);
+                TimePickerDialog timePickerDialog = new TimePickerDialog(this, (view, selectedHour, selectedMinute) -> {
+                    String formattedTime = String.format(Locale.getDefault(), "%02d:%02d", selectedHour, selectedMinute);
+                    editText.setText(formattedTime);
+                }, hour, minute, true);
+                timePickerDialog.show();
+            });
+
+            editText.setOnLongClickListener(v -> {
+                editText.setText("");
+                return true;
+            });
+        }
     }
 
     private void publishReview() {

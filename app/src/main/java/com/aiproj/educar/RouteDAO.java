@@ -183,6 +183,159 @@ public class RouteDAO {
         return null;
     }
 
+    /**
+     * Retrieves Route records where origin or destination matches the name (case-insensitive search).
+     *
+     * @param name Search query string for origin or destination
+     * @return List of matching Route objects
+     */
+    public List<Route> selectByName(String name) {
+        List<Route> routes = new ArrayList<>();
+        if (name == null || name.trim().isEmpty()) {
+            return selectAll();
+        }
+        try {
+            String cleanName = name.trim();
+            String encodedName = URLEncoder.encode("*" + cleanName + "*", StandardCharsets.UTF_8.name());
+            String queryUrl = SUPABASE_URL + "/rest/v1/" + TABLE_NAME
+                    + "?or=(origin.ilike." + encodedName + ",destination.ilike." + encodedName + ")"
+                    + "&select=*";
+            HttpURLConnection conn = createConnection(queryUrl, "GET");
+
+            int responseCode = conn.getResponseCode();
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                String response = readStream(conn.getInputStream());
+                conn.disconnect();
+                routes = parseRoutesJson(response);
+            } else {
+                conn.disconnect();
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error selecting routes by name", e);
+        }
+        return routes;
+    }
+
+    /**
+     * Retrieves Route records whose departure time is within a 10 minute threshold
+     * (+/- 10 minutes) of the specified time.
+     *
+     * @param time Selected time string (e.g. "08:30")
+     * @return List of matching Route objects
+     */
+    public List<Route> selectByTime(String time) {
+        List<Route> routes = new ArrayList<>();
+        if (time == null || time.trim().isEmpty()) {
+            return selectAll();
+        }
+        try {
+            String[] range = calculateTimeRange(time);
+            if (range == null) {
+                return selectAll();
+            }
+            String startTime = range[0];
+            String endTime = range[1];
+
+            String queryUrl = SUPABASE_URL + "/rest/v1/" + TABLE_NAME
+                    + "?department_time=gte." + URLEncoder.encode(startTime, StandardCharsets.UTF_8.name())
+                    + "&department_time=lte." + URLEncoder.encode(endTime, StandardCharsets.UTF_8.name())
+                    + "&select=*";
+            HttpURLConnection conn = createConnection(queryUrl, "GET");
+
+            int responseCode = conn.getResponseCode();
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                String response = readStream(conn.getInputStream());
+                conn.disconnect();
+                routes = parseRoutesJson(response);
+            } else {
+                conn.disconnect();
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error selecting routes by time", e);
+        }
+        return routes;
+    }
+
+    /**
+     * Retrieves Route records matching both the name search and the time threshold (+/- 10 minutes).
+     *
+     * @param name Search query string for origin or destination
+     * @param time Selected time string (e.g. "08:30")
+     * @return List of matching Route objects
+     */
+    public List<Route> selectByNameAndTime(String name, String time) {
+        List<Route> routes = new ArrayList<>();
+        if ((name == null || name.trim().isEmpty()) && (time == null || time.trim().isEmpty())) {
+            return selectAll();
+        }
+        if (name == null || name.trim().isEmpty()) {
+            return selectByTime(time);
+        }
+        if (time == null || time.trim().isEmpty()) {
+            return selectByName(name);
+        }
+        try {
+            String cleanName = name.trim();
+            String encodedName = URLEncoder.encode("*" + cleanName + "*", StandardCharsets.UTF_8.name());
+
+            String[] range = calculateTimeRange(time);
+            if (range == null) {
+                return selectByName(name);
+            }
+            String startTime = range[0];
+            String endTime = range[1];
+
+            String queryUrl = SUPABASE_URL + "/rest/v1/" + TABLE_NAME
+                    + "?or=(origin.ilike." + encodedName + ",destination.ilike." + encodedName + ")"
+                    + "&department_time=gte." + URLEncoder.encode(startTime, StandardCharsets.UTF_8.name())
+                    + "&department_time=lte." + URLEncoder.encode(endTime, StandardCharsets.UTF_8.name())
+                    + "&select=*";
+            HttpURLConnection conn = createConnection(queryUrl, "GET");
+
+            int responseCode = conn.getResponseCode();
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                String response = readStream(conn.getInputStream());
+                conn.disconnect();
+                routes = parseRoutesJson(response);
+            } else {
+                conn.disconnect();
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error selecting routes by name and time", e);
+        }
+        return routes;
+    }
+
+    private String[] calculateTimeRange(String timeStr) {
+        if (timeStr == null || timeStr.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            String cleanTime = timeStr.trim();
+            String[] parts = cleanTime.split(":");
+            if (parts.length < 2) {
+                return null;
+            }
+            int hours = Integer.parseInt(parts[0]);
+            int minutes = Integer.parseInt(parts[1]);
+
+            int totalMinutes = hours * 60 + minutes;
+            int startMinutes = totalMinutes - 10;
+            int endMinutes = totalMinutes + 10;
+
+            if (startMinutes < 0) startMinutes = 0;
+            if (endMinutes > 1439) endMinutes = 1439; // 23:59
+
+            String startTime = String.format("%02d:%02d:00", startMinutes / 60, startMinutes % 60);
+            String endTime = String.format("%02d:%02d:00", endMinutes / 60, endMinutes % 60);
+
+            return new String[]{startTime, endTime};
+        } catch (Exception e) {
+            Log.e(TAG, "Error calculating time range for " + timeStr, e);
+            return null;
+        }
+    }
+
     private List<Route> parseRoutesJson(String jsonResponse) {
         List<Route> routes = new ArrayList<>();
         if (jsonResponse == null || jsonResponse.trim().isEmpty()) {
